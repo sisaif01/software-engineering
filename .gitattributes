@@ -1,0 +1,10 @@
+# Keep text files with the same line endings for every team member
+* text=auto eol=lf
+*.bat text eol=crlf
+
+# Documents and images are binary
+*.docx binary
+*.xlsx binary
+*.pdf binary
+*.png binary
+*.jpg binary
