@@ -1,10 +1,15 @@
 # Smart Campus Management System
 
+[![CI](https://github.com/sisaif01/software-engineering/actions/workflows/ci.yml/badge.svg)](https://github.com/sisaif01/software-engineering/actions/workflows/ci.yml)
+![Python](https://img.shields.io/badge/python-3.11%20%7C%203.12%20%7C%203.13-blue)
+![Database](https://img.shields.io/badge/database-PostgreSQL%2016-336791)
+![Tests](https://img.shields.io/badge/tests-41%20passing-brightgreen)
+
 **Team F · Software Engineering Project · Dongshin University, Republic of Korea**
 
 A web platform that brings key university services into one place. Students, faculty and administrators can manage course enrollment, attendance with QR codes, room and laboratory booking, announcements, the campus map and admissions.
 
-> **Status (30 Nov 2026):** Planning, analysis and design complete · Core and extended features implemented and tested (38 / 38 tests passing) · Final demonstration **18 Dec 2026**
+> **Status (30 Nov 2026):** Planning, analysis and design complete · Core and extended features implemented and tested (41 / 41 tests passing, checked on every push by GitHub Actions) · Final demonstration **18 Dec 2026**
 
 ---
 
@@ -87,7 +92,10 @@ The code follows the **five-layer architecture** from the SRS and the [System Ar
 | Back end | Python 3.11+, FastAPI, SQLAlchemy |
 | Front end | HTML, CSS and JavaScript (no build step) |
 | API | REST, JSON over HTTPS; interactive documentation at `/docs` |
-| Testing | pytest (38 automated tests) |
+| Testing | pytest (41 automated tests) on SQLite and PostgreSQL |
+| Code quality | ruff (lint and format) |
+| CI | GitHub Actions: lint, tests on Python 3.11–3.13, PostgreSQL 16, Docker build |
+| Deployment | Docker / Docker Compose; Render blueprint (`render.yaml`) |
 | Version control | GitHub (this repository) |
 
 ## 5. Getting Started
@@ -101,6 +109,16 @@ copy .env.example .env            # macOS/Linux: cp .env.example .env
 python -m app.seed                # sample data
 uvicorn app.main:app --reload     # http://localhost:8000
 ```
+
+**With Docker (includes PostgreSQL):**
+
+```bash
+cd "Our Project/Implementation"
+docker compose up --build
+docker compose exec app python -m app.seed
+```
+
+**Online:** the repository includes a [Render](https://render.com) blueprint (`render.yaml`) that creates the web service and a PostgreSQL database in one step: *New → Blueprint →* select this repository.
 
 Full instructions, PostgreSQL setup, demo accounts and settings: [Implementation README](Our%20Project/Implementation/README.md). Run the tests with `pytest`.
 
@@ -177,7 +195,7 @@ The design builds on the team ER diagram and adds the **app_user, booking, annou
 | Source code and setup | Five-layer FastAPI application, tests, PostgreSQL schema | [Implementation README](Our%20Project/Implementation/README.md) |
 | **Testing** | | |
 | Test Plan | Approach, environment, entry and exit criteria, defect handling | [Test_Plan.docx](Our%20Project/Testing/Test_Plan.docx) |
-| Test Cases | 38 test cases linked to requirement IDs, with results | [Test_Cases.xlsx](Our%20Project/Testing/Test_Cases.xlsx) |
+| Test Cases | 41 test cases linked to requirement IDs, with results | [Test_Cases.xlsx](Our%20Project/Testing/Test_Cases.xlsx) |
 | **Delivery** | | |
 | User Guide | How students, faculty and administrators use the system | [User_Guide.docx](Our%20Project/Delivery/User_Guide.docx) |
 
@@ -208,7 +226,9 @@ Team meetings every **Tuesday 2:00 – 4:00 PM** and **Wednesday 4:00 – 5:00 P
 ```
 software-engineering/
 ├── README.md
-├── CONTRIBUTING.md
+├── CONTRIBUTING.md · CHANGELOG.md · SECURITY.md
+├── render.yaml                       Render deployment blueprint
+├── .github/                          CI workflow, Dependabot, issue and pull request templates
 └── Our Project/
     ├── Planning/
     │   ├── System Request/System_Request.docx
@@ -231,6 +251,7 @@ software-engineering/
     │   ├── frontend/                   HTML, CSS, JavaScript
     │   ├── database/schema.sql
     │   ├── tests/
+    │   ├── Dockerfile · docker-compose.yml · pyproject.toml
     │   └── README.md
     ├── Testing/                        Test_Plan.docx, Test_Cases.xlsx
     └── Delivery/                       User_Guide.docx
@@ -245,10 +266,11 @@ software-engineering/
 - [x] Database design and API specification
 - [x] Core features: sign-in and roles, users, courses and enrollment, QR attendance, room booking
 - [x] Extended features: announcements, campus map, admissions
-- [x] Automated tests (38 / 38 passing) and test plan
+- [x] Automated tests (41 / 41 passing) and test plan
+- [x] Continuous integration (GitHub Actions), Docker setup and deployment blueprint
 - [x] User guide
 - [ ] Team review of the implementation and roles
-- [ ] Testing on PostgreSQL and on students’ phones
+- [ ] Testing QR scanning on students’ phones
 - [ ] Final report and presentation
 - [ ] Final demonstration (18 Dec)
 
