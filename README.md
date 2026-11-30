@@ -2,9 +2,9 @@
 
 **Team F · Software Engineering Project · Dongshin University, Republic of Korea**
 
-A web platform that brings key university services into one place. Students, faculty and administrators can manage course enrollment, attendance, room and laboratory booking, announcements and campus information.
+A web platform that brings key university services into one place. Students, faculty and administrators can manage course enrollment, attendance with QR codes, room and laboratory booking, announcements, the campus map and admissions.
 
-> **Status (30 Nov 2026):** Planning and analysis complete · ER diagram complete · Sprint 1 (implementation) starts 30 Nov · Final demonstration **18 Dec 2026**
+> **Status (30 Nov 2026):** Planning, analysis and design complete · Core and extended features implemented and tested (38 / 38 tests passing) · Final demonstration **18 Dec 2026**
 
 ---
 
@@ -12,9 +12,9 @@ A web platform that brings key university services into one place. Students, fac
 
 1. [Project Overview](#1-project-overview)
 2. [Team F](#2-team-f)
-3. [Scope and Features](#3-scope-and-features)
-4. [Users](#4-users)
-5. [System Architecture](#5-system-architecture)
+3. [Features](#3-features)
+4. [System Architecture](#4-system-architecture)
+5. [Getting Started](#5-getting-started)
 6. [System Diagrams](#6-system-diagrams)
 7. [Database](#7-database)
 8. [Project Documents](#8-project-documents)
@@ -27,13 +27,11 @@ A web platform that brings key university services into one place. Students, fac
 
 ## 1. Project Overview
 
-The Smart Campus Management System is a centralized digital platform designed to improve university campus operations and academic services.
-
-**Problem:** Campus services such as attendance, enrollment, room booking and announcements are fragmented and largely manual. As a result, attendance is slow and easy to falsify, enrollments and bookings suffer from duplicates and conflicts, and users lack one reliable place to access campus information.
+**Problem:** Campus services such as attendance, enrollment, room booking and announcements are fragmented and largely manual. Attendance is slow and easy to falsify, enrollments and bookings suffer from duplicates and conflicts, and users lack one reliable place to access campus information.
 
 **Solution:** One secure web platform with role-based access, backed by a PostgreSQL database, that:
 
-- verifies attendance with a time-limited **QR code** (and optionally location)
+- verifies attendance with a **QR code that changes every 30 seconds** (and optionally the student’s location)
 - prevents **duplicate enrollments** and **over-full courses**
 - prevents **double booking** of rooms and laboratories
 - delivers **announcements** to the right audience
@@ -42,125 +40,115 @@ The Smart Campus Management System is a centralized digital platform designed to
 
 | Member | Role | Main responsibilities |
 |---|---|---|
-| Shrestha Sujan | Project Manager | Schedule and task tracking, weekly meetings, final report and demo |
+| Shrestha Sujan | Project Manager | Schedule and task tracking, team meetings, final report and demo |
 | Thapa Janak | Documentation Lead | Planning and analysis documents, README, design diagrams, user guide |
 | Islam Md Saiful | Backend Lead | Repository owner, application server and REST API, authentication, enrollment and booking logic, code review |
 | Yadav Om | Frontend Lead | Web pages and role dashboards, forms, QR scanning screen |
 | Rabby Omi Hasan | Database Lead | PostgreSQL schema, sample data, transactions |
 | Dhungana Hemkanta | QA / Test Lead | Test cases, sprint testing, bug tracking |
 
-Detailed roles and task ownership are in the [Staffing Plan](Our%20Project/Planning/Staffing%20Plan/Staffing_Plan.docx) and [RACI Matrix](Our%20Project/Planning/Staffing%20Plan/RACI_Matrix.xlsx).
+Detailed roles and task ownership: [Staffing Plan](Our%20Project/Planning/Staffing%20Plan/Staffing_Plan.docx) and [RACI Matrix](Our%20Project/Planning/Staffing%20Plan/RACI_Matrix.xlsx).
 
-## 3. Scope and Features
+## 3. Features
 
-The SRS defines **62 functional requirements** across 11 modules. The project is delivered in phases:
+The SRS defines **62 functional requirements** across 11 modules ([Requirements](Our%20Project/Analysis/Requirements/Requirements.docx)).
 
-| Phase | Modules | Delivery |
-|---|---|---|
-| **Core** (must have) | User authentication and role-based access · Student and faculty management · Course management and enrollment · Attendance with QR verification · Room and laboratory booking | Required for the final demo |
-| **Extended** (should have) | Announcements · Campus map and facility information · Admissions | If time allows after core is tested |
-| **Future** (could have) | Smart library · Practical examination · IoT device management · University single sign-on (SSO) | Documented as future work |
+| Phase | Module | What users can do | Status |
+|---|---|---|---|
+| Core | Sign-in and roles | Sign in, sign out; separate access for students, faculty and administrators | ✅ Implemented |
+| Core | Users | Administrators create, search, deactivate and reactivate accounts | ✅ Implemented |
+| Core | Courses and enrollment | Course catalog; enroll and leave; no duplicates; capacity limits | ✅ Implemented |
+| Core | Attendance | Lecturer opens a session and shows a live QR code; students scan to check in; optional location check; reports and audited corrections | ✅ Implemented |
+| Core | Room booking | Search free rooms by time, type and seats; book; cancel; no overlaps; optional approval | ✅ Implemented |
+| Extended | Announcements | Publish to everyone, students or faculty; edit and withdraw | ✅ Implemented |
+| Extended | Campus map | Buildings on a map, search, room details | ✅ Implemented |
+| Extended | Admissions | Applications, review, accept or reject, create the student account | ✅ Implemented |
+| Future | Smart library, practical examination, IoT devices, university SSO | Documented as future work | ⏳ Planned |
 
 **Out of scope:** payment processing, biometric attendance, real-time indoor navigation, replacing existing university systems.
 
-Full requirement list with IDs (e.g. `REQ-ATT-03`): [Requirements document](Our%20Project/Analysis/Requirements/Requirements.docx).
+## 4. System Architecture
 
-## 4. Users
+The code follows the **five-layer architecture** from the SRS and the [System Architecture Diagram](Our%20Project/Design/Diagrams/System_Architecture_Diagram.png):
 
-| User | Can |
-|---|---|
-| **Student** | Sign in, view and enroll in courses, mark attendance by QR code, view own attendance, book rooms and labs, read announcements, view campus map |
-| **Faculty** | Open attendance sessions, manage attendance for assigned courses, view attendance reports, post announcements, book rooms and labs |
-| **Administrator** | Manage user accounts, courses, rooms, campus map data, bookings, announcements, admissions and devices |
-| **IoT device** | Send status updates for a registered facility (future module) |
-
-## 5. System Architecture
-
-The system follows a **five-layer architecture**:
-
-| # | Layer | Responsibility |
-|---|---|---|
-| 1 | **User Interface** | Web screens, dashboards, forms and reports for each role |
-| 2 | **User Communication** | Receives requests, validates input, routes to services, returns responses |
-| 3 | **Application / Business Logic** | Student, course, enrollment and attendance management, authentication and role access, business rules |
-| 4 | **Information Retrieval / Data Access** | Database queries, insert, update, delete, read, transaction handling |
-| 5 | **System Database** | PostgreSQL storage of all system records |
+| # | Layer | Responsibility | Code |
+|---|---|---|---|
+| 1 | **User Interface** | Web screens, dashboards, forms and reports for each role | `frontend/` |
+| 2 | **User Communication** | Receives requests, validates input, checks roles, returns JSON | `app/api/`, `app/schemas.py` |
+| 3 | **Application / Business Logic** | Enrollment, attendance, booking, announcement and admission rules | `app/services/` |
+| 4 | **Information Retrieval / Data Access** | All database queries and transactions | `app/repositories.py` |
+| 5 | **System Database** | PostgreSQL tables and constraints | `app/models.py`, `database/schema.sql` |
 
 ### Technology
 
-| Component | Choice | Status |
-|---|---|---|
-| Database | PostgreSQL | ✅ Decided |
-| Architecture | Five-layer web application, REST API (JSON over HTTPS) | ✅ Decided |
-| Front-end framework | — | ⏳ To be decided by 29 Nov |
-| Back-end framework | — | ⏳ To be decided by 29 Nov |
-| Version control | GitHub (this repository) | ✅ In use |
+| Component | Choice |
+|---|---|
+| Database | PostgreSQL (SQLite for local try-out and automated tests) |
+| Back end | Python 3.11+, FastAPI, SQLAlchemy |
+| Front end | HTML, CSS and JavaScript (no build step) |
+| API | REST, JSON over HTTPS; interactive documentation at `/docs` |
+| Testing | pytest (38 automated tests) |
+| Version control | GitHub (this repository) |
+
+## 5. Getting Started
+
+```bash
+cd "Our Project/Implementation"
+python -m venv .venv
+.venv\Scripts\activate            # macOS/Linux: source .venv/bin/activate
+pip install -r requirements.txt
+copy .env.example .env            # macOS/Linux: cp .env.example .env
+python -m app.seed                # sample data
+uvicorn app.main:app --reload     # http://localhost:8000
+```
+
+Full instructions, PostgreSQL setup, demo accounts and settings: [Implementation README](Our%20Project/Implementation/README.md). Run the tests with `pytest`.
 
 ## 6. System Diagrams
 
-All diagrams are in [`Our Project/Design`](Our%20Project/Design).
+All diagrams are in [`Our Project/Design/Diagrams`](Our%20Project/Design/Diagrams).
 
 ### Use Case Diagram
 
-![Use Case Diagram](Our%20Project/Design/Use-case%20Diagram.png)
+![Use Case Diagram](Our%20Project/Design/Diagrams/Use_Case_Diagram.png)
 
-**Actors:** Student, Faculty, Admin, IoT Devices.
-**Main use cases:** Login, Mark Attendance, Verify QR Code / Location, View Campus Map, Book Room / Laboratory, Check Availability, Manage Attendance, Post Announcement, Manage Users, Facilities and IoT Devices.
-**Relationships:** *Mark Attendance* includes *Verify QR Code / Location*; *Book Room / Laboratory* includes *Check Availability*.
-
-> The diagram shows login through single sign-on. University SSO is not yet confirmed; local accounts are the fallback (see [Open Decisions](#12-open-decisions)).
+**Actors:** Student, Faculty, Admin, IoT Devices. *Mark Attendance* includes *Verify QR Code / Location*; *Book Room / Laboratory* includes *Check Availability*.
 
 ### Sequence Diagram
 
-![Sequence Diagram](Our%20Project/Design/Sequence_Diagram.png)
+![Sequence Diagram](Our%20Project/Design/Diagrams/Sequence_Diagram.png)
 
-Interactions between users, the Smart Campus Interface, the Application Controller and the PostgreSQL database for four processes:
-
-- Student Registration
-- Course Enrollment, including the *successful enrollment* and *already enrolled* alternatives
-- Attendance Management
-- View Attendance
+Student registration, course enrollment (successful and *already enrolled*), attendance management and viewing attendance.
 
 ### System Architecture Diagram
 
-![System Architecture Diagram](Our%20Project/Design/System%20Architecture%20Diagram.png)
-
-The five layers described in [Section 5](#5-system-architecture).
-
-### Context Diagram
-
-[Context Diagram (PDF)](Our%20Project/Design/Context_Diagram.pdf): the system boundary and its external entities.
+![System Architecture Diagram](Our%20Project/Design/Diagrams/System_Architecture_Diagram.png)
 
 ### ER Diagram
 
-![ER Diagram](Our%20Project/Design/ER_Diagram.jpg)
+![ER Diagram](Our%20Project/Design/Diagrams/ER_Diagram.jpg)
 
-The database design: tables, their fields, primary and foreign keys, and relationships (see [Section 7](#7-database)).
+### Context Diagram
+
+[Context Diagram (PDF)](Our%20Project/Design/Diagrams/Context_Diagram.pdf): the system boundary and its external entities.
 
 ## 7. Database
 
-**DBMS:** PostgreSQL
+**DBMS:** PostgreSQL · **16 tables** · schema: [`database/schema.sql`](Our%20Project/Implementation/database/schema.sql) · full description: [Database Design](Our%20Project/Design/Database_Design.docx)
 
-Tables in the team's [ER Diagram](Our%20Project/Design/ER_Diagram.jpg):
+| Area | Tables |
+|---|---|
+| Users | app_user, student, faculty |
+| Academic | department, course, enrollment |
+| Attendance | class_session, attendance, attendance_correction |
+| Facilities | building, room, booking |
+| Communication | announcement |
+| Admissions | applicant, application_status_history |
+| Security | audit_log |
 
-| Area | Table | Main fields | Relationships |
-|---|---|---|---|
-| Academic | DEPARTMENT | dept_id, name, head | Employs Faculty, offers Course, enrolls Student |
-| Academic | FACULTY | faculty_id, dept_id, name, email | Teaches Course |
-| Academic | STUDENT | student_id, dept_id, name, email, rfid_tag | Registers in Enrollment, marked in Attendance |
-| Academic | COURSE | course_id, dept_id, faculty_id, title, credits | Has Enrollment, scheduled as Class_Session |
-| Academic | ENROLLMENT | enroll_id, student_id, course_id, semester, grade | Links Student and Course |
-| Attendance | CLASS_SESSION | session_id, course_id, room_id, start_time, end_time | Hosted in Room, records Attendance |
-| Attendance | ATTENDANCE | att_id, session_id, student_id, check_in, method | Links Class_Session and Student |
-| Facilities | BUILDING | building_id, name, floors | Contains Room |
-| Facilities | ROOM | room_id, building_id, room_no, capacity, type | Hosts sessions, has IoT devices |
-| IoT | IOT_DEVICE | device_id, room_id, type, status | Installed in Room, generates Sensor_Reading |
-| IoT | SENSOR_READING | reading_id, device_id, recorded_at, value | From IoT_Device |
-| IoT | ACCESS_LOG | log_id, student_id, room_id, access_time, granted | Student swipes into Room |
-| Library | BOOK | book_id, title, isbn | Lent in Book_Loan |
-| Library | BOOK_LOAN | loan_id, book_id, student_id, issued_on, due_on | Student borrows Book |
+The design builds on the team ER diagram and adds the **app_user, booking, announcement, applicant** and audit tables needed by the core and extended features. Library and IoT tables from the ER diagram belong to the future modules.
 
-**Key rules:** no duplicate active enrollment per student, course and term · no duplicate attendance per student and session · no overlapping confirmed bookings for the same room · enrollment, attendance and booking writes use transactions.
+**Key rules:** one enrollment per student, course and semester · one attendance record per student and session · no overlapping bookings for the same room · enrollment, attendance and booking writes use transactions · passwords stored only as salted hashes.
 
 ## 8. Project Documents
 
@@ -180,15 +168,26 @@ Tables in the team's [ER Diagram](Our%20Project/Design/ER_Diagram.jpg):
 | Problem Statement | Current problems, objectives, scope, success criteria | [Problem_Statement.docx](Our%20Project/Analysis/Problem_Statement/Problem_Statement.docx) |
 | Requirements | 62 functional and 16 non-functional requirements by module and phase | [Requirements.docx](Our%20Project/Analysis/Requirements/Requirements.docx) |
 | SRS v1.0.0 | Full Software Requirements Specification with analysis models | [SRS.docx](Our%20Project/Analysis/SRS/SRS.docx) |
-| Requirements Traceability Matrix | Links goals, requirements and use cases | [Smart_Campus_RTM (2).xlsx](Our%20Project/Analysis/Smart_Campus_RTM%20(2).xlsx) |
+| Requirements Traceability Matrix | Links goals, requirements and use cases | [Smart_Campus_RTM.xlsx](Our%20Project/Analysis/Requirements_Traceability/Smart_Campus_RTM.xlsx) |
+| **Design** | | |
+| Database Design | All 16 tables, columns, keys and integrity rules | [Database_Design.docx](Our%20Project/Design/Database_Design.docx) |
+| API Specification | All 45 REST endpoints, conventions and status codes | [API_Specification.docx](Our%20Project/Design/API_Specification.docx) |
+| Diagrams | Use case, sequence, architecture, ER and context diagrams | [Design/Diagrams](Our%20Project/Design/Diagrams) |
+| **Implementation** | | |
+| Source code and setup | Five-layer FastAPI application, tests, PostgreSQL schema | [Implementation README](Our%20Project/Implementation/README.md) |
+| **Testing** | | |
+| Test Plan | Approach, environment, entry and exit criteria, defect handling | [Test_Plan.docx](Our%20Project/Testing/Test_Plan.docx) |
+| Test Cases | 38 test cases linked to requirement IDs, with results | [Test_Cases.xlsx](Our%20Project/Testing/Test_Cases.xlsx) |
+| **Delivery** | | |
+| User Guide | How students, faculty and administrators use the system | [User_Guide.docx](Our%20Project/Delivery/User_Guide.docx) |
 
 ## 9. Timeline and Milestones
 
 | Phase | Dates | Main work |
 |---|---|---|
-| Planning and analysis | until 24 Nov | Problem statement, feasibility study, requirements, SRS, RTM ✅ |
-| Design | 25 – 29 Nov | ER diagram ✅, frameworks, API list, wireframes |
-| Sprint 1 | 30 Nov – 6 Dec | Login and roles, user records, courses and enrollment |
+| Planning and analysis | until 24 Nov | System request, problem statement, feasibility study, requirements, SRS, RTM ✅ |
+| Design | 25 – 29 Nov | ER diagram, database design, API specification, frameworks ✅ |
+| Sprint 1 | 30 Nov – 6 Dec | Sign-in and roles, user records, courses and enrollment |
 | Sprint 2 | 7 – 13 Dec | QR attendance, room and lab booking, dashboards |
 | Testing | 14 – 16 Dec | Test cases, bug fixing, security and performance checks |
 | Delivery | 17 – 18 Dec | Final report, user guide, slides, **final demo 18 Dec** |
@@ -196,82 +195,69 @@ Tables in the team's [ER Diagram](Our%20Project/Design/ER_Diagram.jpg):
 | Milestone | Date |
 |---|---|
 | M1 Analysis documents complete | 24 Nov ✅ |
-| M2 Design approved | 29 Nov (ER diagram done; frameworks, API list and wireframes pending) |
+| M2 Design approved | 29 Nov ✅ |
 | M3 Sprint 1 demo | 6 Dec |
 | M4 Sprint 2 demo | 13 Dec |
 | M5 Testing complete | 16 Dec |
 | M6 Final demonstration | 18 Dec |
 
-Team meetings every **Tuesday 2:00 – 4:00 PM** and **Wednesday 4:00 – 5:00 PM** (in class), each followed by after-class collaboration. Records: [Meeting Schedules](Our%20Project/Planning/Project%20Management/Meeting_Notes/Meeting%20Schedules.docx).
+Team meetings every **Tuesday 2:00 – 4:00 PM** and **Wednesday 4:00 – 5:00 PM** (in class), each followed by after-class collaboration.
 
 ## 10. Repository Structure
 
 ```
 software-engineering/
 ├── README.md
+├── CONTRIBUTING.md
 └── Our Project/
     ├── Planning/
     │   ├── System Request/System_Request.docx
     │   ├── Feasibility Analysis/Feasibility_Study.docx
-    │   ├── Staffing Plan/
-    │   │   ├── Staffing_Plan.docx
-    │   │   └── RACI_Matrix.xlsx
+    │   ├── Staffing Plan/              Staffing_Plan.docx, RACI_Matrix.xlsx
     │   ├── Project Standards/Project_Standards.docx
     │   ├── Risk Assessment/Risk_Assessment.docx
-    │   └── Project Management/
-    │       ├── Project_Plan.docx
-    │       ├── Gantt_Chart.xlsx
-    │       ├── Gantt_Chart.png
-    │       └── Meeting_Notes/Meeting Schedules.docx
+    │   └── Project Management/         Project_Plan.docx, Gantt_Chart.xlsx/.png, Meeting_Notes/
     ├── Analysis/
     │   ├── Problem_Statement/Problem_Statement.docx
     │   ├── Requirements/Requirements.docx
     │   ├── SRS/SRS.docx
-    │   └── Smart_Campus_RTM (2).xlsx
+    │   └── Requirements_Traceability/Smart_Campus_RTM.xlsx
     ├── Design/
-    │   ├── Use-case Diagram.png
-    │   ├── Sequence_Diagram.png
-    │   ├── System Architecture Diagram.png
-    │   ├── Context_Diagram.pdf
-    │   └── ER_Diagram.jpg
-    └── Implementation/          (source code – from 30 Nov)
+    │   ├── Database_Design.docx
+    │   ├── API_Specification.docx
+    │   └── Diagrams/                   use case, sequence, architecture, ER, context
+    ├── Implementation/
+    │   ├── app/                        api/, services/, repositories.py, models.py, …
+    │   ├── frontend/                   HTML, CSS, JavaScript
+    │   ├── database/schema.sql
+    │   ├── tests/
+    │   └── README.md
+    ├── Testing/                        Test_Plan.docx, Test_Cases.xlsx
+    └── Delivery/                       User_Guide.docx
 ```
 
 ## 11. Project Status
 
-- [x] System request
-- [x] Problem statement
-- [x] Feasibility study
-- [x] Requirements and SRS
-- [x] Requirements traceability matrix
-- [x] Project plan, staffing plan and RACI matrix
-- [x] Project standards
-- [x] Risk assessment
-- [x] Use case, sequence, architecture and context diagrams
-- [x] ER diagram
-- [x] Gantt chart
-- [x] Meeting record (weeks 9 – 13)
-- [ ] ER diagram: add USER (login and roles), BOOKING (room and lab booking) and ANNOUNCEMENT tables needed by core features
-- [ ] Choose front-end and back-end frameworks
-- [ ] API list
-- [ ] Screen wireframes
-- [ ] Sprint 1 – login, records, enrollment
-- [ ] Sprint 2 – QR attendance, room booking
-- [ ] Test cases and testing
-- [ ] User guide and final report
-- [ ] Final demonstration
-
-### Getting Started
-
-Source code is not available yet. Setup and run instructions will be added here once implementation begins (Sprint 1, from 30 Nov).
+- [x] System request, problem statement, feasibility study
+- [x] Requirements, SRS and traceability matrix
+- [x] Project plan, staffing plan, RACI matrix, Gantt chart, standards, risk assessment
+- [x] Use case, sequence, architecture, ER and context diagrams
+- [x] Database design and API specification
+- [x] Core features: sign-in and roles, users, courses and enrollment, QR attendance, room booking
+- [x] Extended features: announcements, campus map, admissions
+- [x] Automated tests (38 / 38 passing) and test plan
+- [x] User guide
+- [ ] Team review of the implementation and roles
+- [ ] Testing on PostgreSQL and on students’ phones
+- [ ] Final report and presentation
+- [ ] Final demonstration (18 Dec)
 
 ## 12. Open Decisions
 
-1. Front-end and back-end frameworks (were due 29 Nov).
-2. Attendance verification: QR only, or QR plus location.
-3. Room booking: confirmed automatically or after administrator approval.
-4. Login method: local accounts or university single sign-on.
-5. Whether smart library and practical examination are built in this project or left as future work.
+1. Attendance: QR only (current default) or QR plus location (`ATTENDANCE_REQUIRE_LOCATION`).
+2. Room booking: confirmed automatically (current default) or after administrator approval (`BOOKING_REQUIRES_APPROVAL`).
+3. Login method: local accounts (implemented) or university single sign-on (future).
+4. Whether smart library and practical examination are added in this project or left as future work.
 
 ---
 
