@@ -1,4 +1,5 @@
 """TC-NOTICE, TC-MAP and TC-ADM: announcements, campus map and admissions."""
+
 from conftest import login
 
 
@@ -44,8 +45,9 @@ def test_campus_map_search_and_admin(client, data):  # REQ-MAP-01/02/03/04
 
 def test_admission_workflow_and_conversion(client, data):  # REQ-ADM-01/02/03/04
     login(client, "admin@campus.example.com")
-    r = client.post("/api/applicants", json={"full_name": "Kim Minji", "email": "minji@example.com",
-                                             "dept_id": data["dept"].dept_id})
+    r = client.post(
+        "/api/applicants", json={"full_name": "Kim Minji", "email": "minji@example.com", "dept_id": data["dept"].dept_id}
+    )
     assert r.status_code == 201 and r.json()["application_ref"].startswith("APP-")
     aid = r.json()["applicant_id"]
     assert client.post(f"/api/applicants/{aid}/convert", json={"initial_password": "Welcome123"}).status_code == 400

@@ -1,4 +1,5 @@
 """TC-COURSE: course catalog and enrollment rules."""
+
 from conftest import login
 
 
@@ -26,13 +27,15 @@ def test_duplicate_enrollment_blocked(client, data):  # REQ-COURSE-04
 def test_capacity_limit(client, data, db):  # REQ-COURSE-08 (capacity is 2)
     from app import models as m
     from app.security import hash_password
+
     cid = data["course"].course_id
     for email in ("student1@campus.example.com", "student2@campus.example.com"):
         login(client, email)
         assert client.post(f"/api/courses/{cid}/enroll").status_code == 201
         client.post("/api/auth/logout")
-    u = m.User(email="s3@campus.example.com", full_name="Student Three", role="student",
-               password_hash=hash_password("Password123"))
+    u = m.User(
+        email="s3@campus.example.com", full_name="Student Three", role="student", password_hash=hash_password("Password123")
+    )
     db.add(u)
     db.flush()
     db.add(m.Student(user_id=u.user_id, student_number="20260003"))

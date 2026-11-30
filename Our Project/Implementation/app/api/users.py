@@ -1,4 +1,5 @@
 """Sign-in, users and departments."""
+
 from fastapi import APIRouter, Depends, Request
 from sqlalchemy.orm import Session
 
@@ -33,8 +34,7 @@ def me(user: m.User = Depends(current_user)):
 
 
 @router.get("/users", response_model=list[s.UserOut])
-def list_users(q: str | None = None, role: s.Role | None = None, db: Session = Depends(get_db),
-               _: m.User = Depends(admin_only)):
+def list_users(q: str | None = None, role: s.Role | None = None, db: Session = Depends(get_db), _: m.User = Depends(admin_only)):
     return [user_out(u) for u in repo.search_users(db, q, role)]
 
 

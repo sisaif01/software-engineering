@@ -1,11 +1,12 @@
 """TC-ATT: attendance sessions, QR and location check-in, corrections and reports."""
+
 from datetime import datetime, timedelta
 
 import pytest
+from conftest import login
 
 from app import models as m
 from app.security import make_qr_token, qr_window
-from conftest import login
 
 
 @pytest.fixture
@@ -16,9 +17,15 @@ def open_session(client, data):
     client.post("/api/auth/logout")
     login(client, "prof@campus.example.com")
     now = datetime.now().replace(microsecond=0)
-    r = client.post("/api/sessions", json={"course_id": data["course"].course_id, "room_id": data["lab"].room_id,
-                                           "start_time": (now - timedelta(minutes=5)).isoformat(),
-                                           "end_time": (now + timedelta(hours=1)).isoformat()})
+    r = client.post(
+        "/api/sessions",
+        json={
+            "course_id": data["course"].course_id,
+            "room_id": data["lab"].room_id,
+            "start_time": (now - timedelta(minutes=5)).isoformat(),
+            "end_time": (now + timedelta(hours=1)).isoformat(),
+        },
+    )
     assert r.status_code == 201, r.text
     session_id = r.json()["session_id"]
     token = client.get(f"/api/sessions/{session_id}/qr").json()["token"]
@@ -83,8 +90,10 @@ def test_manual_mark_and_audited_correction(client, open_session, data, db):  # 
     assert r.status_code == 200 and r.json()["status"] == "absent"
     r = client.post(f"/api/sessions/{session_id}/attendance", json={"student_id": sid, "status": "present"})
     assert r.status_code == 400 and "reason" in r.json()["detail"]
-    r = client.post(f"/api/sessions/{session_id}/attendance",
-                    json={"student_id": sid, "status": "present", "reason": "Arrived; QR scanner failed"})
+    r = client.post(
+        f"/api/sessions/{session_id}/attendance",
+        json={"student_id": sid, "status": "present", "reason": "Arrived; QR scanner failed"},
+    )
     assert r.json()["status"] == "present"
     correction = db.query(m.AttendanceCorrection).one()
     assert (correction.old_status, correction.new_status) == ("absent", "present")
@@ -102,8 +111,9 @@ def test_reports(client, open_session):  # REQ-ATT-07/08
     login(client, "student1@campus.example.com")
     client.post("/api/attendance/check-in", json={"token": token})
     summary = client.get("/api/attendance/me/summary").json()
-    assert summary == [{"course_code": "SE301", "course_title": "Software Engineering", "sessions": 1,
-                        "attended": 1, "rate_percent": 100.0}]
+    assert summary == [
+        {"course_code": "SE301", "course_title": "Software Engineering", "sessions": 1, "attended": 1, "rate_percent": 100.0}
+    ]
     client.post("/api/auth/logout")
     login(client, "prof@campus.example.com")
     report = client.get(f"/api/sessions/{session_id}/attendance").json()

@@ -1,4 +1,5 @@
 """Courses and enrollment."""
+
 from fastapi import APIRouter, Depends
 from sqlalchemy.orm import Session
 
@@ -14,8 +15,12 @@ router = APIRouter(tags=["Courses and enrollment"])
 
 
 @router.get("/courses", response_model=list[s.CourseOut])
-def list_courses(semester: str | None = None, include_inactive: bool = False, db: Session = Depends(get_db),
-                 user: m.User = Depends(current_user)):
+def list_courses(
+    semester: str | None = None,
+    include_inactive: bool = False,
+    db: Session = Depends(get_db),
+    user: m.User = Depends(current_user),
+):
     active_only = not (include_inactive and user.role == "admin")
     return [course_out(db, c) for c in repo.courses(db, semester, active_only)]
 
@@ -33,8 +38,7 @@ def create_course(data: s.CourseIn, db: Session = Depends(get_db), admin: m.User
 
 
 @router.patch("/courses/{course_id}", response_model=s.CourseOut)
-def update_course(course_id: int, data: s.CourseUpdate, db: Session = Depends(get_db),
-                  admin: m.User = Depends(admin_only)):
+def update_course(course_id: int, data: s.CourseUpdate, db: Session = Depends(get_db), admin: m.User = Depends(admin_only)):
     return course_out(db, service.update_course(db, course_id, data, admin.user_id))
 
 

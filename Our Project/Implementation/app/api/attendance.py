@@ -1,4 +1,5 @@
 """Attendance sessions, QR check-in and reports."""
+
 import io
 
 import qrcode
@@ -52,8 +53,9 @@ def check_in(data: s.CheckInRequest, db: Session = Depends(get_db), user: m.User
 
 
 @router.post("/sessions/{session_id}/attendance", response_model=s.AttendanceOut)
-def record_manually(session_id: int, data: s.ManualAttendance, db: Session = Depends(get_db),
-                    user: m.User = Depends(faculty_or_admin)):
+def record_manually(
+    session_id: int, data: s.ManualAttendance, db: Session = Depends(get_db), user: m.User = Depends(faculty_or_admin)
+):
     return attendance_out(service.record_manually(db, user, session_id, data))
 
 

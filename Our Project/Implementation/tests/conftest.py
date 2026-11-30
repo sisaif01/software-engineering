@@ -1,20 +1,25 @@
-"""Test set-up: every test runs against a fresh SQLite database through the real API."""
+"""Test set-up: every test runs against a fresh database through the real API.
+
+The tests use a temporary SQLite file by default. Set TEST_DATABASE_URL to run them on PostgreSQL,
+for example: TEST_DATABASE_URL=postgresql+psycopg://user:pass@localhost:5432/smart_campus_test
+"""
+
 import os
 import tempfile
 from datetime import datetime, timedelta
 from pathlib import Path
 
 _DB_FILE = Path(tempfile.gettempdir()) / "smart_campus_test.db"
-os.environ["DATABASE_URL"] = f"sqlite:///{_DB_FILE.as_posix()}"
+os.environ["DATABASE_URL"] = os.getenv("TEST_DATABASE_URL", f"sqlite:///{_DB_FILE.as_posix()}")
 os.environ["SECRET_KEY"] = "test-secret"
 
-import pytest  # noqa: E402
-from fastapi.testclient import TestClient  # noqa: E402
+import pytest
+from fastapi.testclient import TestClient
 
-from app import models as m  # noqa: E402
-from app.database import Base, SessionLocal, engine  # noqa: E402
-from app.main import app  # noqa: E402
-from app.security import hash_password  # noqa: E402
+from app import models as m
+from app.database import Base, SessionLocal, engine
+from app.main import app
+from app.security import hash_password
 
 PASSWORD = "Password123"
 
@@ -57,18 +62,37 @@ def data(db):
     st2 = m.Student(user_id=s2.user_id, student_number="20260002", dept_id=dept.dept_id)
     db.add_all([prof_f, other_f, st1, st2])
     db.flush()
-    course = m.Course(code="SE301", title="Software Engineering", credits=3, semester="2026-Fall",
-                      dept_id=dept.dept_id, faculty_id=prof_f.faculty_id, capacity=2, is_active=True)
+    course = m.Course(
+        code="SE301",
+        title="Software Engineering",
+        credits=3,
+        semester="2026-Fall",
+        dept_id=dept.dept_id,
+        faculty_id=prof_f.faculty_id,
+        capacity=2,
+        is_active=True,
+    )
     building = m.Building(name="Engineering Hall", floors=4, description="Labs and lecture rooms", map_x=40, map_y=30)
     db.add_all([course, building])
     db.flush()
-    lab = m.Room(building_id=building.building_id, room_no="301", type="laboratory", capacity=30,
-                 latitude=35.0, longitude=126.7)
+    lab = m.Room(building_id=building.building_id, room_no="301", type="laboratory", capacity=30, latitude=35.0, longitude=126.7)
     hall = m.Room(building_id=building.building_id, room_no="101", type="hall", capacity=120)
     db.add_all([lab, hall])
     db.commit()
-    return {"dept": dept, "admin": admin, "prof": prof, "other_prof": other_prof, "s1": s1, "s2": s2,
-            "st1": st1, "st2": st2, "course": course, "building": building, "lab": lab, "hall": hall}
+    return {
+        "dept": dept,
+        "admin": admin,
+        "prof": prof,
+        "other_prof": other_prof,
+        "s1": s1,
+        "s2": s2,
+        "st1": st1,
+        "st2": st2,
+        "course": course,
+        "building": building,
+        "lab": lab,
+        "hall": hall,
+    }
 
 
 @pytest.fixture

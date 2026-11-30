@@ -1,4 +1,5 @@
 """Rooms and bookings."""
+
 from datetime import datetime
 
 from fastapi import APIRouter, Depends
@@ -16,14 +17,24 @@ router = APIRouter(tags=["Rooms and bookings"])
 
 
 @router.get("/rooms", response_model=list[s.RoomOut])
-def list_rooms(type: s.RoomType | None = None, min_capacity: int | None = None, db: Session = Depends(get_db),
-               _: m.User = Depends(current_user)):
+def list_rooms(
+    type: s.RoomType | None = None,
+    min_capacity: int | None = None,
+    db: Session = Depends(get_db),
+    _: m.User = Depends(current_user),
+):
     return [room_out(r) for r in repo.rooms(db, type, min_capacity)]
 
 
 @router.get("/rooms/available", response_model=list[s.RoomOut])
-def available_rooms(start: datetime, end: datetime, type: s.RoomType | None = None, min_capacity: int | None = None,
-                    db: Session = Depends(get_db), _: m.User = Depends(current_user)):
+def available_rooms(
+    start: datetime,
+    end: datetime,
+    type: s.RoomType | None = None,
+    min_capacity: int | None = None,
+    db: Session = Depends(get_db),
+    _: m.User = Depends(current_user),
+):
     return [room_out(r) for r in service.available_rooms(db, start, end, type, min_capacity)]
 
 
@@ -53,6 +64,5 @@ def cancel_booking(booking_id: int, db: Session = Depends(get_db), user: m.User 
 
 
 @router.post("/bookings/{booking_id}/decision", response_model=s.BookingOut)
-def decide_booking(booking_id: int, data: s.BookingDecision, db: Session = Depends(get_db),
-                   admin: m.User = Depends(admin_only)):
+def decide_booking(booking_id: int, data: s.BookingDecision, db: Session = Depends(get_db), admin: m.User = Depends(admin_only)):
     return booking_out(service.decide_booking(db, admin, booking_id, data.approve))

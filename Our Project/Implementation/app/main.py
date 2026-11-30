@@ -2,6 +2,7 @@
 
 Run with:  uvicorn app.main:app --reload
 """
+
 from contextlib import asynccontextmanager
 from pathlib import Path
 
@@ -26,14 +27,22 @@ async def lifespan(_app: FastAPI):
 
 
 def create_app() -> FastAPI:
-    app = FastAPI(title="Smart Campus Management System", version="1.0.0",
-                  description="Team F, Dongshin University – REST API for the Smart Campus Management System.",
-                  lifespan=lifespan)
+    app = FastAPI(
+        title="Smart Campus Management System",
+        version="1.0.0",
+        description="Team F, Dongshin University – REST API for the Smart Campus Management System.",
+        lifespan=lifespan,
+    )
 
     # Signed session cookie; it expires after the configured idle period (NFR-SEC-04).
-    app.add_middleware(SessionMiddleware, secret_key=settings.secret_key, session_cookie="smart_campus_session",
-                       max_age=settings.session_max_age_seconds, same_site="lax",
-                       https_only=settings.https_only_cookies)
+    app.add_middleware(
+        SessionMiddleware,
+        secret_key=settings.secret_key,
+        session_cookie="smart_campus_session",
+        max_age=settings.session_max_age_seconds,
+        same_site="lax",
+        https_only=settings.https_only_cookies,
+    )
 
     @app.middleware("http")
     async def security_headers(request: Request, call_next):

@@ -1,4 +1,5 @@
 """Campus map and facility information (REQ-MAP)."""
+
 from sqlalchemy.orm import Session
 
 from .. import models as m

@@ -1,4 +1,5 @@
 """Application settings, read from environment variables or an .env file (see .env.example)."""
+
 import os
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -25,11 +26,19 @@ def _bool(name: str, default: bool) -> bool:
     return value.strip().lower() in ("1", "true", "yes", "on")
 
 
+def _database_url() -> str:
+    """Hosting services give 'postgres://…' or 'postgresql://…'; SQLAlchemy needs the psycopg driver named."""
+    url = os.getenv("DATABASE_URL", "postgresql+psycopg://smart_campus:smart_campus@localhost:5432/smart_campus")
+    for prefix in ("postgres://", "postgresql://"):
+        if url.startswith(prefix):
+            return "postgresql+psycopg://" + url[len(prefix) :]
+    return url
+
+
 @dataclass(frozen=True)
 class Settings:
     # PostgreSQL is the production database (SRS 2.4). SQLite can be used for local development and tests.
-    database_url: str = field(default_factory=lambda: os.getenv(
-        "DATABASE_URL", "postgresql+psycopg://smart_campus:smart_campus@localhost:5432/smart_campus"))
+    database_url: str = field(default_factory=_database_url)
     secret_key: str = field(default_factory=lambda: os.getenv("SECRET_KEY", "change-this-secret-key"))
     session_max_age_seconds: int = field(default_factory=lambda: int(os.getenv("SESSION_MAX_AGE_SECONDS", "28800")))
     https_only_cookies: bool = field(default_factory=lambda: _bool("HTTPS_ONLY_COOKIES", False))

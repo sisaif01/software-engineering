@@ -1,4 +1,5 @@
 """Course management and enrollment (REQ-COURSE)."""
+
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
@@ -28,9 +29,9 @@ def update_course(db: Session, course_id: int, data: CourseUpdate, changed_by: i
     changes = data.model_dump(exclude_unset=True)
     if "faculty_id" in changes and changes["faculty_id"] is not None and repo.get(db, m.Faculty, changes["faculty_id"]) is None:
         raise NotFound("Faculty member not found.")
-    if "capacity" in changes and changes["capacity"] is not None:
-        if changes["capacity"] < repo.active_enrollment_count(db, course_id, course.semester):
-            raise ServiceError("Capacity cannot be lower than the number of students already enrolled.")
+    new_capacity = changes.get("capacity")
+    if new_capacity is not None and new_capacity < repo.active_enrollment_count(db, course_id, course.semester):
+        raise ServiceError("Capacity cannot be lower than the number of students already enrolled.")
     for field, value in changes.items():
         setattr(course, field, value)
     repo.log_action(db, changed_by, "update_course", f"{course.code}: {', '.join(changes) or 'no changes'}")
@@ -57,14 +58,15 @@ def enroll(db: Session, user: m.User, course_id: int) -> m.Enrollment:
         existing.status = "active"
         enrollment = existing
     else:
-        enrollment = m.Enrollment(student_id=student.student_id, course_id=course.course_id,
-                                  semester=course.semester, status="active")
+        enrollment = m.Enrollment(
+            student_id=student.student_id, course_id=course.course_id, semester=course.semester, status="active"
+        )
         db.add(enrollment)
     try:
         db.commit()  # REQ-COURSE-05, in one transaction
-    except IntegrityError:  # two requests at the same moment
+    except IntegrityError as exc:  # two requests at the same moment
         db.rollback()
-        raise Conflict(f"You are already enrolled in {course.code} for {course.semester}.")
+        raise Conflict(f"You are already enrolled in {course.code} for {course.semester}.") from exc
     db.refresh(enrollment)
     return enrollment
 

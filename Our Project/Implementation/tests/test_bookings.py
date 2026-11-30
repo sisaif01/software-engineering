@@ -1,16 +1,20 @@
 """TC-BOOK: room and laboratory booking."""
+
 import dataclasses
 from datetime import timedelta
 
+from conftest import login, soon
+
 from app import config
 from app.services import bookings as booking_service
-from conftest import login, soon
 
 
 def book(client, room_id, start, hours=2, purpose="Group project meeting"):
     end = start + timedelta(hours=hours)
-    return client.post("/api/bookings", json={"room_id": room_id, "start_time": start.isoformat(),
-                                              "end_time": end.isoformat(), "purpose": purpose})
+    return client.post(
+        "/api/bookings",
+        json={"room_id": room_id, "start_time": start.isoformat(), "end_time": end.isoformat(), "purpose": purpose},
+    )
 
 
 def test_booking_confirmed(client, data):  # REQ-BOOK-04/06

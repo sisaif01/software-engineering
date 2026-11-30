@@ -1,4 +1,5 @@
 """Database connection and session handling (Layer 5 – System Database)."""
+
 from collections.abc import Iterator
 
 from sqlalchemy import create_engine, event

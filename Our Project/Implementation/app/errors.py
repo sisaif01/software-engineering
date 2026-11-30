@@ -15,6 +15,7 @@ class NotFound(ServiceError):
 
 class Conflict(ServiceError):
     """A business rule would be broken, e.g. a duplicate enrollment or overlapping booking."""
+
     status_code = 409
 
 

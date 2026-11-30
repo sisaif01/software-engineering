@@ -1,4 +1,5 @@
 """Password hashing and QR attendance tokens (REQ-AUTH-07, REQ-ATT-03)."""
+
 import hashlib
 import hmac
 import math
@@ -48,8 +49,7 @@ def parse_qr_token(token: str) -> tuple[int, int, str] | None:
     return int(parts[0]), int(parts[1]), parts[2]
 
 
-def qr_token_is_valid(token: str, session_id: int, secret: str, interval_seconds: int,
-                      now: float | None = None) -> bool:
+def qr_token_is_valid(token: str, session_id: int, secret: str, interval_seconds: int, now: float | None = None) -> bool:
     """Accept the current token and the one just before it, so a scan at the change-over still works."""
     parsed = parse_qr_token(token)
     if parsed is None or parsed[0] != session_id:

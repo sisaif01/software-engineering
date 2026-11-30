@@ -1,4 +1,5 @@
 """Shared request dependencies: database session, signed-in user and role checks (REQ-AUTH-05)."""
+
 from collections.abc import Callable
 
 from fastapi import Depends, Request

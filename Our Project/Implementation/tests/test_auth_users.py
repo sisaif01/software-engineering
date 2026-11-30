@@ -1,4 +1,5 @@
 """TC-AUTH and TC-USER: sign-in, roles and account management."""
+
 from conftest import login
 
 
@@ -35,8 +36,14 @@ def test_role_enforced_on_server(client, data):  # REQ-AUTH-05
 
 def test_admin_creates_student_and_duplicates_rejected(client, data):  # REQ-AUTH-01/02/03
     login(client, "admin@campus.example.com")
-    new = {"email": "new@campus.example.com", "full_name": "New Student", "password": "Welcome123",
-           "role": "student", "student_number": "20260099", "dept_id": data["dept"].dept_id}
+    new = {
+        "email": "new@campus.example.com",
+        "full_name": "New Student",
+        "password": "Welcome123",
+        "role": "student",
+        "student_number": "20260099",
+        "dept_id": data["dept"].dept_id,
+    }
     assert client.post("/api/users", json=new).status_code == 201
     assert client.post("/api/users", json=new).status_code == 409  # same email
     other = dict(new, email="other@campus.example.com")

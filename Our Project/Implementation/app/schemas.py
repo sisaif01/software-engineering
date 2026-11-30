@@ -2,6 +2,7 @@
 
 Every request is validated here before it reaches the business logic (NFR-SEC-03).
 """
+
 from datetime import datetime
 from typing import Literal
 

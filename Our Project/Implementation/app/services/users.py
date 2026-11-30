@@ -1,4 +1,5 @@
 """Sign-in and user management (REQ-AUTH, REQ-USER)."""
+
 from sqlalchemy.orm import Session
 
 from .. import models as m
@@ -29,8 +30,16 @@ def create_user(db: Session, data: UserCreate, created_by: int | None) -> m.User
     if data.dept_id is not None and repo.get(db, m.Department, data.dept_id) is None:
         raise NotFound("Department not found.")
 
-    user = repo.add(db, m.User(email=data.email.lower(), full_name=data.full_name, role=data.role,
-                               password_hash=hash_password(data.password), is_active=True))
+    user = repo.add(
+        db,
+        m.User(
+            email=data.email.lower(),
+            full_name=data.full_name,
+            role=data.role,
+            password_hash=hash_password(data.password),
+            is_active=True,
+        ),
+    )
     if data.role == "student":
         repo.add(db, m.Student(user_id=user.user_id, student_number=data.student_number, dept_id=data.dept_id))
     elif data.role == "faculty":

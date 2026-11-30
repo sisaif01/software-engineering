@@ -1,4 +1,5 @@
 """Announcements (REQ-NOTICE)."""
+
 from datetime import datetime
 
 from sqlalchemy.orm import Session
@@ -20,8 +21,17 @@ def publish(db: Session, user: m.User, data: AnnouncementIn) -> m.Announcement:
     """REQ-NOTICE-01/02/05: faculty and administrators publish to a chosen audience."""
     if user.role not in ("faculty", "admin"):
         raise Forbidden("Only faculty and administrators can publish announcements.")
-    item = repo.add(db, m.Announcement(author_id=user.user_id, title=data.title, body=data.body,
-                                       audience=data.audience, status="published", published_at=datetime.now()))
+    item = repo.add(
+        db,
+        m.Announcement(
+            author_id=user.user_id,
+            title=data.title,
+            body=data.body,
+            audience=data.audience,
+            status="published",
+            published_at=datetime.now(),
+        ),
+    )
     db.commit()
     return item
 

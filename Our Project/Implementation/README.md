@@ -12,7 +12,7 @@ Python 3.11+ · FastAPI · SQLAlchemy · PostgreSQL · HTML/CSS/JavaScript
 | 4 Data Access | `app/repositories.py` | All database queries |
 | 5 System Database | `app/models.py`, `database/schema.sql` | PostgreSQL tables and constraints |
 
-Other files: `app/config.py` (settings), `app/security.py` (password hashing, QR tokens), `app/seed.py` (sample data), `tests/` (automated tests).
+Other files: `app/config.py` (settings), `app/security.py` (password hashing, QR tokens), `app/seed.py` (sample data), `tests/` (automated tests), `pyproject.toml` (project, test and lint settings), `Dockerfile` and `docker-compose.yml`.
 
 ## Setup
 
@@ -50,7 +50,7 @@ python -m app.seed
 | Faculty | park@smartcampus.example.com | Campus2026! |
 | Student | student1@smartcampus.example.com … student4@smartcampus.example.com | Campus2026! |
 
-These are demonstration accounts only. Change or remove them before any real use.
+These are demonstration accounts only. On a public server set `DEMO_PASSWORD` (see `SECURITY.md`) so the documented password cannot be used.
 
 ## Run
 
@@ -61,13 +61,41 @@ uvicorn app.main:app --reload
 - Application: http://localhost:8000
 - Interactive API documentation: http://localhost:8000/docs
 
+## Run with Docker (PostgreSQL included)
+
+```bash
+docker compose up --build
+docker compose exec app python -m app.seed
+```
+
+Open http://localhost:8000. The database schema is loaded automatically from `database/schema.sql`.
+
 ## Test
 
 ```bash
 pytest
 ```
 
-Tests use a temporary SQLite database and call the real API. Test IDs and requirement links are listed in `Our Project/Testing/Test_Cases.xlsx`.
+Tests call the real API on a fresh temporary SQLite database. To run them on PostgreSQL:
+
+```bash
+set TEST_DATABASE_URL=postgresql+psycopg://user:password@localhost:5432/smart_campus_test   # macOS/Linux: export …
+pytest
+```
+
+Test IDs and requirement links are listed in `Our Project/Testing/Test_Cases.xlsx`. GitHub Actions runs all tests on Python 3.11, 3.12 and 3.13 with SQLite and on PostgreSQL 16 for every push and pull request.
+
+## Code style
+
+```bash
+pip install ruff
+ruff check .
+ruff format .
+```
+
+## Deploy
+
+The repository root contains `render.yaml`, a Render blueprint that creates the web service and a free PostgreSQL database. It generates `SECRET_KEY` and `DEMO_PASSWORD` automatically; the demo password is shown in the Render dashboard under the service’s environment settings.
 
 ## Configuration
 
@@ -81,3 +109,4 @@ All settings are in `.env` (see `.env.example`):
 | `BOOKING_REQUIRES_APPROVAL` | false | Whether an administrator must approve room bookings |
 | `SESSION_MAX_AGE_SECONDS` | 28800 | Sign-in expiry |
 | `HTTPS_ONLY_COOKIES` | false | Set to true in production (HTTPS) |
+| `DEMO_PASSWORD` | Campus2026! | Password given to the sample accounts by `python -m app.seed` |

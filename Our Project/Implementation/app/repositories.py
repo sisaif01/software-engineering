@@ -3,6 +3,7 @@
 All database queries live here so the business logic layer never builds SQL itself.
 SQLAlchemy always sends parameterised queries.
 """
+
 from datetime import datetime
 
 from sqlalchemy import and_, func, or_, select
@@ -80,31 +81,39 @@ def courses_taught_by(db: Session, faculty_id: int) -> list[m.Course]:
 
 
 def enrollment(db: Session, student_id: int, course_id: int, semester: str) -> m.Enrollment | None:
-    return db.scalar(select(m.Enrollment).where(
-        m.Enrollment.student_id == student_id, m.Enrollment.course_id == course_id,
-        m.Enrollment.semester == semester))
+    return db.scalar(
+        select(m.Enrollment).where(
+            m.Enrollment.student_id == student_id, m.Enrollment.course_id == course_id, m.Enrollment.semester == semester
+        )
+    )
 
 
 def active_enrollment_count(db: Session, course_id: int, semester: str) -> int:
-    return db.scalar(select(func.count()).select_from(m.Enrollment).where(
-        m.Enrollment.course_id == course_id, m.Enrollment.semester == semester,
-        m.Enrollment.status == "active")) or 0
+    return (
+        db.scalar(
+            select(func.count())
+            .select_from(m.Enrollment)
+            .where(m.Enrollment.course_id == course_id, m.Enrollment.semester == semester, m.Enrollment.status == "active")
+        )
+        or 0
+    )
 
 
 def enrollments_for_student(db: Session, student_id: int) -> list[m.Enrollment]:
-    return list(db.scalars(select(m.Enrollment).where(m.Enrollment.student_id == student_id,
-                                                      m.Enrollment.status == "active")))
+    return list(db.scalars(select(m.Enrollment).where(m.Enrollment.student_id == student_id, m.Enrollment.status == "active")))
 
 
 def enrolled_students(db: Session, course_id: int) -> list[m.Student]:
-    return list(db.scalars(select(m.Student).join(m.Enrollment).where(
-        m.Enrollment.course_id == course_id, m.Enrollment.status == "active")))
+    return list(
+        db.scalars(
+            select(m.Student).join(m.Enrollment).where(m.Enrollment.course_id == course_id, m.Enrollment.status == "active")
+        )
+    )
 
 
 # ---------- attendance ----------
 def attendance(db: Session, session_id: int, student_id: int) -> m.Attendance | None:
-    return db.scalar(select(m.Attendance).where(m.Attendance.session_id == session_id,
-                                                m.Attendance.student_id == student_id))
+    return db.scalar(select(m.Attendance).where(m.Attendance.session_id == session_id, m.Attendance.student_id == student_id))
 
 
 def attendance_for_session(db: Session, session_id: int) -> list[m.Attendance]:
@@ -112,13 +121,15 @@ def attendance_for_session(db: Session, session_id: int) -> list[m.Attendance]:
 
 
 def attendance_for_student(db: Session, student_id: int) -> list[m.Attendance]:
-    return list(db.scalars(select(m.Attendance).where(m.Attendance.student_id == student_id)
-                           .order_by(m.Attendance.check_in.desc())))
+    return list(
+        db.scalars(select(m.Attendance).where(m.Attendance.student_id == student_id).order_by(m.Attendance.check_in.desc()))
+    )
 
 
 def sessions_for_course(db: Session, course_id: int) -> list[m.ClassSession]:
-    return list(db.scalars(select(m.ClassSession).where(m.ClassSession.course_id == course_id)
-                           .order_by(m.ClassSession.start_time)))
+    return list(
+        db.scalars(select(m.ClassSession).where(m.ClassSession.course_id == course_id).order_by(m.ClassSession.start_time))
+    )
 
 
 # ---------- rooms and bookings ----------
@@ -131,11 +142,13 @@ def rooms(db: Session, room_type: str | None, min_capacity: int | None) -> list[
     return list(db.scalars(stmt))
 
 
-def overlapping_bookings(db: Session, room_id: int, start: datetime, end: datetime,
-                         statuses: tuple[str, ...], exclude_id: int | None = None) -> list[m.Booking]:
+def overlapping_bookings(
+    db: Session, room_id: int, start: datetime, end: datetime, statuses: tuple[str, ...], exclude_id: int | None = None
+) -> list[m.Booking]:
     """Bookings for the room whose time range overlaps [start, end)."""
-    stmt = select(m.Booking).where(m.Booking.room_id == room_id, m.Booking.status.in_(statuses),
-                                   and_(m.Booking.start_time < end, m.Booking.end_time > start))
+    stmt = select(m.Booking).where(
+        m.Booking.room_id == room_id, m.Booking.status.in_(statuses), and_(m.Booking.start_time < end, m.Booking.end_time > start)
+    )
     if exclude_id is not None:
         stmt = stmt.where(m.Booking.booking_id != exclude_id)
     return list(db.scalars(stmt))
@@ -182,13 +195,17 @@ def applicant_count(db: Session) -> int:
 
 
 def status_history(db: Session, applicant_id: int) -> list[m.ApplicationStatusHistory]:
-    return list(db.scalars(select(m.ApplicationStatusHistory)
-                           .where(m.ApplicationStatusHistory.applicant_id == applicant_id)
-                           .order_by(m.ApplicationStatusHistory.history_id)))
+    return list(
+        db.scalars(
+            select(m.ApplicationStatusHistory)
+            .where(m.ApplicationStatusHistory.applicant_id == applicant_id)
+            .order_by(m.ApplicationStatusHistory.history_id)
+        )
+    )
 
 
 def next_student_number(db: Session, year: int) -> str:
     prefix = str(year)
     numbers = db.scalars(select(m.Student.student_number).where(m.Student.student_number.like(f"{prefix}%")))
-    highest = max((int(n[len(prefix):]) for n in numbers if n[len(prefix):].isdigit()), default=0)
+    highest = max((int(n[len(prefix) :]) for n in numbers if n[len(prefix) :].isdigit()), default=0)
     return f"{prefix}{highest + 1:04d}"
