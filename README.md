@@ -49,7 +49,7 @@ The Smart Campus Management System is a centralized digital platform designed to
 | Rabby Omi Hasan | Database Lead | PostgreSQL schema, sample data, transactions |
 | Dhungana Hemkanta | QA / Test Lead | Test cases, sprint testing, bug tracking |
 
-Detailed task ownership is in the [RACI Matrix](Our%20Project/Planning/RACI_Matrix.xlsx).
+Detailed roles and task ownership are in the [Staffing Plan](Our%20Project/Planning/Staffing%20Plan/Staffing_Plan.docx) and [RACI Matrix](Our%20Project/Planning/Staffing%20Plan/RACI_Matrix.xlsx).
 
 ## 3. Scope and Features
 
@@ -166,15 +166,21 @@ Tables in the team's [ER Diagram](Our%20Project/Design/ER_Diagram.jpg):
 
 | Document | Description | Location |
 |---|---|---|
+| **Planning** | | |
+| System Request | Business need, requirements, business value, scope, constraints | [System_Request.docx](Our%20Project/Planning/System%20Request/System_Request.docx) |
+| Feasibility Study | Technical, operational, economic, schedule and legal feasibility | [Feasibility_Study.docx](Our%20Project/Planning/Feasibility%20Analysis/Feasibility_Study.docx) |
+| Staffing Plan | Team roles, responsibilities, structure, communication | [Staffing_Plan.docx](Our%20Project/Planning/Staffing%20Plan/Staffing_Plan.docx) |
+| RACI Matrix | Responsible, Accountable, Consulted, Informed for 27 tasks | [RACI_Matrix.xlsx](Our%20Project/Planning/Staffing%20Plan/RACI_Matrix.xlsx) |
+| Project Standards | Documentation, file, GitHub, coding, design and testing standards | [Project_Standards.docx](Our%20Project/Planning/Project%20Standards/Project_Standards.docx) |
+| Risk Assessment | Risk register with probability, impact, response and owner | [Risk_Assessment.docx](Our%20Project/Planning/Risk%20Assessment/Risk_Assessment.docx) |
+| Project Plan | Goals, schedule, milestones, deliverables, working method | [Project_Plan.docx](Our%20Project/Planning/Project%20Management/Project_Plan.docx) |
+| Gantt Chart | Task schedule, owners, milestones and meetings | [Gantt_Chart.xlsx](Our%20Project/Planning/Project%20Management/Gantt_Chart.xlsx) · [Gantt_Chart.png](Our%20Project/Planning/Project%20Management/Gantt_Chart.png) |
+| Meeting Record | Team meetings and collaboration, weeks 9 – 13 | [Meeting Schedules.docx](Our%20Project/Planning/Project%20Management/Meeting_Notes/Meeting%20Schedules.docx) |
+| **Analysis** | | |
 | Problem Statement | Current problems, objectives, scope, success criteria | [Problem_Statement.docx](Our%20Project/Analysis/Problem_Statement/Problem_Statement.docx) |
-| Feasibility Study | Technical, operational, economic, schedule and legal feasibility, risks | [Feasibility_Study.docx](Our%20Project/Analysis/Feasibility_Study/Feasibility_Study.docx) |
 | Requirements | 62 functional and 16 non-functional requirements by module and phase | [Requirements.docx](Our%20Project/Analysis/Requirements/Requirements.docx) |
 | SRS v1.0.0 | Full Software Requirements Specification with analysis models | [SRS.docx](Our%20Project/Analysis/SRS/SRS.docx) |
 | Requirements Traceability Matrix | Links goals, requirements and use cases | [Smart_Campus_RTM (2).xlsx](Our%20Project/Analysis/Smart_Campus_RTM%20(2).xlsx) |
-| Project Plan | Team, schedule, milestones, deliverables, working method | [Project_Plan.docx](Our%20Project/Planning/Project_Plan/Project_Plan.docx) |
-| RACI Matrix | Who is Responsible, Accountable, Consulted, Informed for 27 tasks | [RACI_Matrix.xlsx](Our%20Project/Planning/RACI_Matrix.xlsx) |
-| Gantt Chart | Task schedule, owners, milestones and meetings (editable Excel and image) | [Gantt_Chart.xlsx](Our%20Project/Planning/Gantt_Chart.xlsx) · [Gantt_Chart.png](Our%20Project/Planning/Gantt_Chart.png) |
-| Meeting Record | Team meetings and collaboration, weeks 9 – 13 | [Meeting Schedules.docx](Our%20Project/Planning/Meeting_Notes/Meeting%20Schedules.docx) |
 
 ## 9. Timeline and Milestones
 
@@ -196,7 +202,7 @@ Tables in the team's [ER Diagram](Our%20Project/Design/ER_Diagram.jpg):
 | M5 Testing complete | 16 Dec |
 | M6 Final demonstration | 18 Dec |
 
-Team meetings every **Tuesday 2:00 – 4:00 PM** and **Wednesday 4:00 – 5:00 PM** (in class), each followed by after-class collaboration. Records: [Meeting Schedules](Our%20Project/Planning/Meeting_Notes/Meeting%20Schedules.docx).
+Team meetings every **Tuesday 2:00 – 4:00 PM** and **Wednesday 4:00 – 5:00 PM** (in class), each followed by after-class collaboration. Records: [Meeting Schedules](Our%20Project/Planning/Project%20Management/Meeting_Notes/Meeting%20Schedules.docx).
 
 ## 10. Repository Structure
 
@@ -204,9 +210,21 @@ Team meetings every **Tuesday 2:00 – 4:00 PM** and **Wednesday 4:00 – 5:00 P
 software-engineering/
 ├── README.md
 └── Our Project/
+    ├── Planning/
+    │   ├── System Request/System_Request.docx
+    │   ├── Feasibility Analysis/Feasibility_Study.docx
+    │   ├── Staffing Plan/
+    │   │   ├── Staffing_Plan.docx
+    │   │   └── RACI_Matrix.xlsx
+    │   ├── Project Standards/Project_Standards.docx
+    │   ├── Risk Assessment/Risk_Assessment.docx
+    │   └── Project Management/
+    │       ├── Project_Plan.docx
+    │       ├── Gantt_Chart.xlsx
+    │       ├── Gantt_Chart.png
+    │       └── Meeting_Notes/Meeting Schedules.docx
     ├── Analysis/
     │   ├── Problem_Statement/Problem_Statement.docx
-    │   ├── Feasibility_Study/Feasibility_Study.docx
     │   ├── Requirements/Requirements.docx
     │   ├── SRS/SRS.docx
     │   └── Smart_Campus_RTM (2).xlsx
@@ -216,27 +234,19 @@ software-engineering/
     │   ├── System Architecture Diagram.png
     │   ├── Context_Diagram.pdf
     │   └── ER_Diagram.jpg
-    ├── Planning/
-    │   ├── Project_Plan/Project_Plan.docx
-    │   ├── RACI_Matrix.xlsx
-    │   ├── Gantt_Chart.xlsx
-    │   ├── Gantt_Chart.png
-    │   ├── Meeting_Notes/Meeting Schedules.docx
-    │   ├── Feasibility Analysis/        (to be added)
-    │   ├── Project standards/           (to be added)
-    │   ├── Risk Assessment/             (to be added)
-    │   ├── Staffing plan/               (to be added)
-    │   └── System Request/              (to be added)
     └── Implementation/          (source code – from 30 Nov)
 ```
 
 ## 11. Project Status
 
+- [x] System request
 - [x] Problem statement
 - [x] Feasibility study
 - [x] Requirements and SRS
 - [x] Requirements traceability matrix
-- [x] Project plan and RACI matrix
+- [x] Project plan, staffing plan and RACI matrix
+- [x] Project standards
+- [x] Risk assessment
 - [x] Use case, sequence, architecture and context diagrams
 - [x] ER diagram
 - [x] Gantt chart
