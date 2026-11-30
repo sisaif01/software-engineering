@@ -4,7 +4,7 @@
 
 A web platform that brings key university services into one place. Students, faculty and administrators can manage course enrollment, attendance, room and laboratory booking, announcements and campus information.
 
-> **Status (25 Nov 2026):** Planning and analysis complete · Design in progress · Implementation starts 30 Nov · Final demonstration **18 Dec 2026**
+> **Status (30 Nov 2026):** Planning and analysis complete · ER diagram complete · Sprint 1 (implementation) starts 30 Nov · Final demonstration **18 Dec 2026**
 
 ---
 
@@ -49,7 +49,7 @@ The Smart Campus Management System is a centralized digital platform designed to
 | Rabby Omi Hasan | Database Lead | PostgreSQL schema, sample data, transactions |
 | Dhungana Hemkanta | QA / Test Lead | Test cases, sprint testing, bug tracking |
 
-Detailed task ownership is in the [RACI Matrix](Our%20Project/Planning/RACI_Matrix.xlsx/RACI_Matrix.xlsx).
+Detailed task ownership is in the [RACI Matrix](Our%20Project/Planning/RACI_Matrix.xlsx).
 
 ## 3. Scope and Features
 
@@ -129,26 +129,36 @@ The five layers described in [Section 5](#5-system-architecture).
 
 ### Context Diagram
 
-[Context Diagram (PDF)](Our%20Project/Design/Context_Diagram): the system boundary and its external entities.
+[Context Diagram (PDF)](Our%20Project/Design/Context_Diagram.pdf): the system boundary and its external entities.
+
+### ER Diagram
+
+![ER Diagram](Our%20Project/Design/ER_Diagram.jpg)
+
+The database design: tables, their fields, primary and foreign keys, and relationships (see [Section 7](#7-database)).
 
 ## 7. Database
 
 **DBMS:** PostgreSQL
 
-Core entities from the SRS conceptual model:
+Tables in the team's [ER Diagram](Our%20Project/Design/ER_Diagram.jpg):
 
-| Entity | Purpose | Key relationships |
-|---|---|---|
-| User | Login identity and role | Parent of Student, Faculty and announcement author |
-| Student | Student academic identity | References User; linked to Enrollment |
-| Faculty | Faculty identity | References User; assigned to Course |
-| Course | Course catalog and offering | Assigned Faculty; linked to Enrollment |
-| Enrollment | A student's course registration | References Student and Course; parent of Attendance |
-| Attendance | Attendance record | References Enrollment and the recording User |
-| Room | Campus room or laboratory | Parent of Booking and devices |
-| Booking | Room or lab reservation | References Room and requesting User |
-| Announcement | Published campus notice | References author User |
-| Facility_Device | Registered IoT or facility device | May reference Room |
+| Area | Table | Main fields | Relationships |
+|---|---|---|---|
+| Academic | DEPARTMENT | dept_id, name, head | Employs Faculty, offers Course, enrolls Student |
+| Academic | FACULTY | faculty_id, dept_id, name, email | Teaches Course |
+| Academic | STUDENT | student_id, dept_id, name, email, rfid_tag | Registers in Enrollment, marked in Attendance |
+| Academic | COURSE | course_id, dept_id, faculty_id, title, credits | Has Enrollment, scheduled as Class_Session |
+| Academic | ENROLLMENT | enroll_id, student_id, course_id, semester, grade | Links Student and Course |
+| Attendance | CLASS_SESSION | session_id, course_id, room_id, start_time, end_time | Hosted in Room, records Attendance |
+| Attendance | ATTENDANCE | att_id, session_id, student_id, check_in, method | Links Class_Session and Student |
+| Facilities | BUILDING | building_id, name, floors | Contains Room |
+| Facilities | ROOM | room_id, building_id, room_no, capacity, type | Hosts sessions, has IoT devices |
+| IoT | IOT_DEVICE | device_id, room_id, type, status | Installed in Room, generates Sensor_Reading |
+| IoT | SENSOR_READING | reading_id, device_id, recorded_at, value | From IoT_Device |
+| IoT | ACCESS_LOG | log_id, student_id, room_id, access_time, granted | Student swipes into Room |
+| Library | BOOK | book_id, title, isbn | Lent in Book_Loan |
+| Library | BOOK_LOAN | loan_id, book_id, student_id, issued_on, due_on | Student borrows Book |
 
 **Key rules:** no duplicate active enrollment per student, course and term · no duplicate attendance per student and session · no overlapping confirmed bookings for the same room · enrollment, attendance and booking writes use transactions.
 
@@ -162,14 +172,16 @@ Core entities from the SRS conceptual model:
 | SRS v1.0.0 | Full Software Requirements Specification with analysis models | [SRS.docx](Our%20Project/Analysis/SRS/SRS.docx) |
 | Requirements Traceability Matrix | Links goals, requirements and use cases | [Smart_Campus_RTM (2).xlsx](Our%20Project/Analysis/Smart_Campus_RTM%20(2).xlsx) |
 | Project Plan | Team, schedule, milestones, deliverables, working method | [Project_Plan.docx](Our%20Project/Planning/Project_Plan/Project_Plan.docx) |
-| RACI Matrix | Who is Responsible, Accountable, Consulted, Informed for 27 tasks | [RACI_Matrix.xlsx](Our%20Project/Planning/RACI_Matrix.xlsx/RACI_Matrix.xlsx) |
+| RACI Matrix | Who is Responsible, Accountable, Consulted, Informed for 27 tasks | [RACI_Matrix.xlsx](Our%20Project/Planning/RACI_Matrix.xlsx) |
+| Gantt Chart | Task schedule, owners, milestones and meetings (editable Excel and image) | [Gantt_Chart.xlsx](Our%20Project/Planning/Gantt_Chart.xlsx) · [Gantt_Chart.png](Our%20Project/Planning/Gantt_Chart.png) |
+| Meeting Record | Team meetings and collaboration, weeks 9 – 13 | [Meeting Schedules.docx](Our%20Project/Planning/Meeting_Notes/Meeting%20Schedules.docx) |
 
 ## 9. Timeline and Milestones
 
 | Phase | Dates | Main work |
 |---|---|---|
 | Planning and analysis | until 24 Nov | Problem statement, feasibility study, requirements, SRS, RTM ✅ |
-| Design | 25 – 29 Nov | Frameworks, database schema (ERD), API list, wireframes |
+| Design | 25 – 29 Nov | ER diagram ✅, frameworks, API list, wireframes |
 | Sprint 1 | 30 Nov – 6 Dec | Login and roles, user records, courses and enrollment |
 | Sprint 2 | 7 – 13 Dec | QR attendance, room and lab booking, dashboards |
 | Testing | 14 – 16 Dec | Test cases, bug fixing, security and performance checks |
@@ -178,13 +190,13 @@ Core entities from the SRS conceptual model:
 | Milestone | Date |
 |---|---|
 | M1 Analysis documents complete | 24 Nov ✅ |
-| M2 Design approved | 29 Nov |
+| M2 Design approved | 29 Nov (ER diagram done; frameworks, API list and wireframes pending) |
 | M3 Sprint 1 demo | 6 Dec |
 | M4 Sprint 2 demo | 13 Dec |
 | M5 Testing complete | 16 Dec |
 | M6 Final demonstration | 18 Dec |
 
-Weekly team meeting every Monday.
+Team meetings every **Tuesday 2:00 – 4:00 PM** and **Wednesday 4:00 – 5:00 PM** (in class), each followed by after-class collaboration. Records: [Meeting Schedules](Our%20Project/Planning/Meeting_Notes/Meeting%20Schedules.docx).
 
 ## 10. Repository Structure
 
@@ -202,12 +214,19 @@ software-engineering/
     │   ├── Use-case Diagram.png
     │   ├── Sequence_Diagram.png
     │   ├── System Architecture Diagram.png
-    │   └── Context_Diagram
+    │   ├── Context_Diagram.pdf
+    │   └── ER_Diagram.jpg
     ├── Planning/
     │   ├── Project_Plan/Project_Plan.docx
-    │   ├── RACI_Matrix.xlsx/RACI_Matrix.xlsx
-    │   ├── Gantt_Chart.png/
-    │   └── Meeeting_Notes/
+    │   ├── RACI_Matrix.xlsx
+    │   ├── Gantt_Chart.xlsx
+    │   ├── Gantt_Chart.png
+    │   ├── Meeting_Notes/Meeting Schedules.docx
+    │   ├── Feasibility Analysis/        (to be added)
+    │   ├── Project standards/           (to be added)
+    │   ├── Risk Assessment/             (to be added)
+    │   ├── Staffing plan/               (to be added)
+    │   └── System Request/              (to be added)
     └── Implementation/          (source code – from 30 Nov)
 ```
 
@@ -219,8 +238,11 @@ software-engineering/
 - [x] Requirements traceability matrix
 - [x] Project plan and RACI matrix
 - [x] Use case, sequence, architecture and context diagrams
-- [ ] Gantt chart uploaded
-- [ ] Database schema (ERD)
+- [x] ER diagram
+- [x] Gantt chart
+- [x] Meeting record (weeks 9 – 13)
+- [ ] ER diagram: add USER (login and roles), BOOKING (room and lab booking) and ANNOUNCEMENT tables needed by core features
+- [ ] Choose front-end and back-end frameworks
 - [ ] API list
 - [ ] Screen wireframes
 - [ ] Sprint 1 – login, records, enrollment
@@ -235,7 +257,7 @@ Source code is not available yet. Setup and run instructions will be added here 
 
 ## 12. Open Decisions
 
-1. Front-end and back-end frameworks (by 29 Nov).
+1. Front-end and back-end frameworks (were due 29 Nov).
 2. Attendance verification: QR only, or QR plus location.
 3. Room booking: confirmed automatically or after administrator approval.
 4. Login method: local accounts or university single sign-on.
